@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hishab Offline</title>
+<meta name="theme-color" content="#1263cf">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hishab Offline">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a2e);--ink:light-dark(#10233c,#eaf2fc);--soft:light-dark(#536479,#a3b6cd);--line:light-dark(#d5dfeb,#27415f);--field:light-dark(#eef5fd,#12273f);--sky:#1263cf;--hot:#d9272e;--green:light-dark(#157a43,#6fdb9c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--sky);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
+header h1{font-size:22px;margin:0}header p{margin:4px 0 0;font-size:14px;opacity:.9}
+.me{display:flex;align-items:center;gap:12px;margin-top:14px;background:#ffffff1f;border-radius:14px;padding:10px 12px;color:#fff;border:0;width:100%;text-align:start;font:inherit}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid #fff}
+.me b{font-size:20px;display:block}.me small{opacity:.85}
+main{max-width:640px;margin:0 auto;padding:16px}
+label,.lb{display:block;font-weight:600;font-size:14px;margin-top:14px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;padding:10px 12px;font:inherit;font-size:16px;margin-top:4px}
+button{font:inherit;cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--field);color:inherit;font-weight:600}
+.go{background:var(--hot);color:#fff;width:100%;font-size:18px;min-height:52px;margin-top:18px}
+.seg{display:flex;background:var(--field);border-radius:10px;padding:3px;margin-top:4px}.seg button{flex:1;background:none;min-height:40px;padding:6px}.seg button[aria-pressed=true]{background:var(--sky);color:#fff}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ch button{border:1px solid var(--line);background:none;padding:6px 12px}.ch button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:transparent}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:18px}
+.it{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.it small{display:block;color:var(--soft)}.it b.n{white-space:nowrap}
+.send{background:var(--green);color:#fff;width:100%;min-height:52px;font-size:17px}
+.s{color:var(--soft);font-size:14px}textarea{width:100%;min-height:80px;font:12px monospace;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:inherit;padding:8px}
+dialog{border:0;border-radius:16px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04101fb3}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:8px}#names button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px}#names .av{width:64px;height:64px;font-size:22px;border-color:transparent}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:calc(100vw - 24px)}
+:focus-visible{outline:3px solid #ffc928;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Hishab Offline</h1><p>Works with no internet. Send everything to the hishab app when you're online.</p>
+<button class="me" id="me"></button></header>
+<main>
+<div class="seg" id="kind"><button data-k="expense">Shared spend</button><button data-k="own">Only mine</button><button data-k="pkg">Package</button><button data-k="transfer">Money given</button></div>
+<div class="g2"><label>Amount<input id="amt" inputmode="decimal" placeholder="0"></label><div><span class="lb">Currency</span><div class="seg" id="cur"><button data-c="INR">₹ INR</button><button data-c="BDT">৳ BDT</button></div></div></div>
+<div id="own" class="ch" hidden><button data-own="tax">Travel tax ৳1,056</button><button data-own="bus">Bus seat to Dhaka ৳2,000</button></div>
+<div id="fx"><label>What for<input id="what" placeholder="Momo at MG Marg"></label>
+<span class="lb" id="payl">Who paid</span><div class="ch" id="pay"></div>
+<div id="spw"><span class="lb">Shared by</span><div class="ch" id="split"></div><button style="margin-top:6px" id="all">Everyone</button></div></div>
+<div id="tx"><span class="lb">Who gave</span><div class="ch" id="from"></div><span class="lb">Who got it</span><div class="ch" id="to"></div></div>
+<label>Date<input type="date" id="date"></label>
+<button class="go" id="save">Save on this phone</button>
+<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="cnt">Not sent yet</b><button id="clear" hidden>Clear sent</button></div><div id="list"></div>
+<button class="send" id="send" hidden style="margin-top:12px">Send to the hishab app</button>
+<p class="s" id="how" hidden>Copied. In the hishab app, paste it into the "Type what was spent" box and tap <b>Add them</b>. Sending twice never adds anything twice.</p>
+<textarea id="code" hidden readonly aria-label="Code to paste"></textarea>
+<a id="open" hidden href="https://claude.ai/artifact/XQH47BUFMg4u8RHByv7YsR" style="display:block;margin-top:10px;font-weight:700">Open the hishab app</a></section>
+<p class="s" style="margin-top:16px">Install it once while online: on Android, Chrome menu → Add to Home screen. On iPhone, Safari share button → Add to Home Screen. After that it opens with no signal.</p>
+</main>
+<dialog id="pick"><h2 style="margin-top:0">Who are you?</h2><p class="s">Everything you save is marked as added by you.</p><div id="names"></div></dialog>
+<div id="toast" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=[['prothomesh','Prothomesh','#1263cf','Pm'],['pritangshu','Pritangshu','#c8232c','Pt'],['prangon','Prangon','#157a43','Pn'],['anindya','Anindya','#a86400','An'],['niloy','Niloy','#7a3fb0','Ni']],ALL=P.map(p=>p[0]),N=Object.fromEntries(P.map(p=>[p[0],p]));
+const av=id=>`<span class="av" style="background:${N[id][2]}">${N[id][3]}</span>`,nm=id=>N[id]?.[1]||'Someone';
+const LS={get(k,d){try{const v=localStorage.getItem('ho.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ho.'+k,JSON.stringify(v));return true}catch{return false}}};
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const KW=[['Permits / Tickets',/permit|visa|tax|border/i],['Transport',/train|bus|cab|taxi|car|jeep|sumo|toto|auto|metro|fare|uber|ola/i],['Entry Fees',/zero ?point|museum|ropeway|cable|zoo|monastery|zipline|entry|ticket/i],['Accommodation',/hotel|room|homestay|stay/i],['Food & Drinks',/food|lunch|dinner|breakfast|tea|cha|coffee|momo|thukpa|biriyani|biryani|water|snack|meal|cafe|maggi/i],['Shopping',/shop|jacket|gloves|gift|souvenir|shawl|cap|shoe|chocolate/i],['Miscellaneous',/sim|data|medicine|tip|toilet|porter/i]];
+const OWN={tax:{a:1056,x:'Bangladesh travel tax and port fee',plan:'d1221/c2'},bus:{a:2000,x:'Bus seat Kolkata to Dhaka',plan:'d0101/c4'}};
+let me=LS.get('me',null),items=LS.get('items',[]),F={kind:'expense',cur:LS.get('cur','INR'),pay:me||'anindya',split:[...ALL],from:me||'anindya',to:'anindya'};
+function toast(t){const x=$('toast');x.textContent=t;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,3500)}
+const chips=(a,on)=>a.map(i=>`<button data-i="${i}" aria-pressed="${on.includes(i)}">${nm(i)}</button>`).join('');
+function draw(){$('me').innerHTML=me?`${av(me)}<span><b>You are ${nm(me)}</b><small>Not you? Tap here</small></span>`:`<span class="av" style="background:#ffffff40">?</span><span><b>Who are you?</b><small>Tap to pick your name</small></span>`;
+ document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===F.kind));document.querySelectorAll('#cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===F.cur));
+ const k=F.kind;$('own').hidden=k!=='own';$('fx').hidden=k==='transfer';$('tx').hidden=k!=='transfer';$('spw').hidden=k!=='expense';$('what').parentElement.hidden=k==='pkg';$('payl').textContent=k==='pkg'?'Whose package payment':k==='own'?'Whose own cost':'Who paid';
+ $('pay').innerHTML=chips(ALL,[F.pay]);$('split').innerHTML=chips(ALL,F.split);$('from').innerHTML=chips(ALL,[F.from]);$('to').innerHTML=chips(ALL,[F.to]);
+ const un=items.filter(x=>!x.sent),sn=items.filter(x=>x.sent);$('cnt').textContent=un.length?`${un.length} not sent yet`:'Nothing waiting to send';
+ $('list').innerHTML=[...un,...sn].slice(0,60).map(x=>{const d=x.doc;const t=d.kind==='transfer'?`${nm(d.from)} gave ${nm(d.to)}`:d.kind==='pkg'?`${nm(d.who)}'s package payment`:esc(d.what);const sub=d.kind==='expense'?`${nm(Object.keys(d.payers)[0])} paid, shared by ${d.split.length===5?'everyone':d.split.map(nm).join(', ')}`:d.kind==='pkg'?'Own package':'Money given';return`<div class="it"><span><b>${t}</b><small>${d.date} · ${sub}${x.sent?' · sent':''}</small></span><span style="text-align:end"><b class="n">${d.cur==='INR'?'₹':'৳'}${d.amount}</b>${x.sent?'':`<button data-del="${x.id}" style="display:block;margin-top:4px;padding:2px 8px;min-height:32px;font-size:13px">Delete</button>`}</span></div>`}).join('');
+ $('send').hidden=!un.length;$('clear').hidden=!sn.length}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.parentElement.id,i=b.dataset.i;
+ if(b.dataset.k){F.kind=b.dataset.k;F.plan=null;draw()}else if(b.dataset.c){F.cur=b.dataset.c;LS.set('cur',F.cur);draw()}
+ else if(i&&p==='pay'){F.pay=i;draw()}else if(i&&p==='split'){F.split=F.split.includes(i)?F.split.filter(x=>x!==i):[...F.split,i];draw()}else if(i&&p==='from'){F.from=i;draw()}else if(i&&p==='to'){F.to=i;draw()}
+ else if(b.dataset.own){const o=OWN[b.dataset.own];F.cur='BDT';$('amt').value=o.a;$('what').value=o.x;F.plan=o.plan;draw()}else if(b.id==='all'){F.split=[...ALL];draw()}else if(b.dataset.del){items=items.filter(x=>x.id!==b.dataset.del);LS.set('items',items);draw()}
+ else if(b.dataset.n){me=b.dataset.n;LS.set('me',me);F.pay=F.from=me;$('pick').close();draw()}});
+$('me').onclick=()=>$('pick').showModal();$('names').innerHTML=P.map(p=>`<button data-n="${p[0]}">${av(p[0])}${p[1]}</button>`).join('');
+$('save').onclick=()=>{if(!me){$('pick').showModal();return}const a=parseFloat(String($('amt').value).replace(/,/g,''));if(!(a>0))return toast('Enter the amount');const k=F.kind,id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),what=$('what').value.trim(),date=$('date').value||today();
+ const d={kind:k==='own'?'expense':k,date,cur:F.cur,amount:a,rate:null,note:'From Hishab Offline',by:me,at:Date.now(),del:false};
+ if(k==='transfer'){if(F.from===F.to)return toast('Pick two different people');d.from=F.from;d.to=F.to}
+ else if(k==='pkg'){d.who=F.pay;d.what='Package payment';d.cat='Guide / Agency'}
+ else{if(k==='expense'&&!F.split.length)return toast('Pick who shares it');d.what=what||'Expense';d.cat=(KW.find(([,r])=>r.test(what))||['Other'])[0];d.payers={[F.pay]:a};d.split=k==='own'?[F.pay]:[...F.split];d.plan=k==='own'&&F.plan&&Object.values(OWN).some(o=>o.plan===F.plan&&o.x===what)?F.plan:null}F.plan=null;
+ items.unshift({id,doc:d,sent:false});const ok=LS.set('items',items);$('amt').value='';$('what').value='';draw();toast(ok?'Saved on this phone':'This browser is blocking storage. Keep it open');$('code').hidden=$('how').hidden=$('open').hidden=true};
+const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(const x of b)o+=String.fromCharCode(x);return btoa(o)};
+$('send').onclick=async()=>{const un=items.filter(x=>!x.sent);const code='#hishab:'+b64(JSON.stringify(Object.fromEntries(un.map(x=>['entries/'+x.id,x.doc]))));$('code').value=code;$('code').hidden=$('how').hidden=$('open').hidden=false;
+ let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{}if(!ok){$('code').select();try{ok=document.execCommand('copy')}catch{}}
+ un.forEach(x=>x.sent=true);LS.set('items',items);draw();$('code').hidden=$('how').hidden=$('open').hidden=false;toast(ok?'Copied. Paste it in the hishab app':'Copy the code below and paste it in the hishab app')};
+$('clear').onclick=()=>{items=items.filter(x=>!x.sent);LS.set('items',items);draw()};
+$('date').value=today();draw();if(!me)setTimeout(()=>{if(!me)$('pick').showModal()},800);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
