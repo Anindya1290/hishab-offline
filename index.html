@@ -47,14 +47,14 @@ function check(){const em=(user.email||'').toLowerCase();
  if(location.hash.startsWith('#mig=')&&!migrate.on){fs.doc('access/list').get().then(s=>{if(!s.exists||s.data().owner===em)migrate();else check2(em)}).catch(()=>check2(em));return}
  check2(em)}
 function check2(em){
- fs.doc('access/list').onSnapshot(s=>{acc=s.data()||{};const ok=acc.owner===em||(acc.emails||[]).includes(em);if(ok){lss('ok',em);gate(null);okRes();if(acc.owner===em)watchReqs()}else wait()},
-  ()=>{if(lsg('ok')===em){gate(null);okRes()}else wait()})}
+ fs.doc('access/list').onSnapshot(s=>{acc=s.data()||{};const ok=acc.owner===em||(acc.emails||[]).includes(em);window.FB_FACE=()=>acc.owner===em?'anindya':(acc.who||{})[em.replace(/\./g,',')]||null;if(ok){lss('ok',em);lss('face',window.FB_FACE()||'');gate(null);okRes();if(acc.owner===em)watchReqs()}else wait()},
+  ()=>{if(lsg('ok')===em){window.FB_FACE=()=>lsg('face')||null;gate(null);okRes()}else wait()})}
 function wait(){gate(`You're signed in as ${user.email}. Anindya has to let you in once.`,null,'Tell Anindya. This page opens by itself as soon as he does.',true);
  fs.doc('requests/'+user.uid).set({email:user.email,name:user.displayName||'',at:Date.now()}).catch(()=>{})}
 function watchReqs(){if(watchReqs.on)return;watchReqs.on=1;fs.collection('requests').onSnapshot(s=>{const rs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!(acc.emails||[]).includes((r.email||'').toLowerCase()));let b=G('reqs');
  if(!rs.length){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='reqs';document.body.appendChild(b)}
- b.innerHTML='<b>Wants to join the hishab</b>'+rs.map(r=>`<div class="r"><span>${(r.name||'').replace(/</g,'&lt;')}<br><small>${(r.email||'').replace(/</g,'&lt;')}</small></span><span><button class="ok" data-ok="${r.id}">Let in</button> <button data-no="${r.id}">No</button></span></div>`).join('');
- b.onclick=e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no,r=rs.find(x=>x.id===(ok||no));if(!r)return;if(ok)fs.doc('access/list').set({emails:firebase.firestore.FieldValue.arrayUnion(r.email.toLowerCase())},{merge:true});fs.doc('requests/'+r.id).delete()}},()=>{})}
+ const FACES=[['prothomesh','Prothomesh'],['pritangshu','Pritangshu'],['prangon','Prangon'],['niloy','Niloy'],['maruf','Maruf']],taken=Object.values(acc.who||{});b.innerHTML='<b>Wants to join the hishab. Let in as:</b>'+rs.map(r=>`<div class="r" style="flex-wrap:wrap"><span style="flex-basis:100%">${(r.name||'').replace(/</g,'&lt;')} <small>${(r.email||'').replace(/</g,'&lt;')}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap">${FACES.filter(f=>!taken.includes(f[0])).map(f=>`<button class="ok" data-ok="${r.id}" data-face="${f[0]}">${f[1]}</button>`).join('')}<button data-no="${r.id}">Not ours</button></span></div>`).join('');
+ b.onclick=e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no,r=rs.find(x=>x.id===(ok||no));if(!r)return;if(ok){const em2=r.email.toLowerCase();fs.doc('access/list').set({emails:firebase.firestore.FieldValue.arrayUnion(em2),who:{[em2.replace(/\./g,',')]:e.target.dataset.face}},{merge:true})}fs.doc('requests/'+r.id).delete()}},()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{if(!user)gate('Opening…')});auth.getRedirectResult().catch(()=>{});
 auth.onAuthStateChanged(u=>{if(u){user=u;check()}else{user=null;gate('Sign in with your Gmail once. After that it opens even with no signal.','Sign in with Google')}});
 const clean=d=>JSON.parse(JSON.stringify(d));
@@ -285,7 +285,7 @@ function drawHere(){const el=$('here');if(!ROOM){el.hidden=true;return}const c=a
  for(const p of ROOM.peers()){if(p.kind!=='viewer')continue;const pm=p.presence?.me,n=(p.by&&byId[p.by])||(ALL.includes(pm)?pm:null),k=p.isMe?'_me':(n||p.peer),t=TABN[p.presence?.tab]||'';if(!m.has(k))m.set(k,{n:p.isMe?(ALL.includes(me)?me:n):n,me:p.isMe,t})}
  const a=[...m.values()],o=a.filter(x=>!x.me);el.hidden=!a.length;
  el.innerHTML=`<span class="faces">${a.map(x=>x.n?av(x.n):'<span class="av" style="background:#536479">?</span>').join('')}</span><span>${o.length?`${a.length} here now: ${o.map(x=>(x.n?nm(x.n):'Someone')+(x.t?' on '+x.t:'')).join(', ')} and you`:'Only you here right now'}</span>`}
-function claim(){if(!uid)return;const c=all('claims'),m=Object.keys(c).find(k=>c[k]?.uid===uid);if(m&&m!==me){me=m;LS.set('me',me);if($('pick').open)$('pick').close()}}
+function claim(){const fx=window.FB_FACE?.();if(fx&&me!==fx){me=fx;LS.set('me',me);if($('pick').open)$('pick').close()}if(!uid)return;const c=all('claims'),m=Object.keys(c).find(k=>c[k]?.uid===uid);if(m&&m!==me){me=m;LS.set('me',me);if($('pick').open)$('pick').close()}}
 
 /* ---------- maths ---------- */
 const rates=()=>Object.entries(all('rates')).filter(([,r])=>r?.rate>0).map(([d,r])=>({d,...r})).sort((a,b)=>a.d<b.d?-1:1);
@@ -534,7 +534,7 @@ document.addEventListener('error',e=>{if(e.target?.tagName==='IMG'&&e.target.par
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){const id=b.dataset.e,x=all('entries')[id];if(x)openForm(x,id)}if(e.target.dataset?.go){location.hash='#'+e.target.dataset.go;route()}});
 $('cur').onclick=()=>{dc=dc==='INR'?'BDT':'INR';LS.set('dc2',dc);render()};
 $('who').onclick=$('bigme').onclick=()=>$('pick').showModal();$('names').innerHTML=PEOPLE.map(p=>`<button class="row" data-n="${p.id}">${av(p.id)}${p.name}</button>`).join('');
-$('names').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,c=all('claims');if(n==='anindya'&&!owner&&!OFF&&live)return toast('Only Anindya\'s own account can pick this name');if(uid&&c[n]?.uid&&c[n].uid!==uid)return toast(`${nm(n)} is already taken by another account`);const old=uid&&Object.keys(c).find(k=>c[k]?.uid===uid&&k!==n);me=n;LS.set('me',me);$('pick').close();pub();if(old)put('claims/'+old,{uid:''});if(uid)put('claims/'+n,{uid});else render()};
+$('names').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,c=all('claims'),fx=window.FB_FACE?.();if(fx&&n!==fx)return toast(fx==='anindya'?'You are Anindya on this Gmail':`This Gmail is set to ${nm(fx)}. Ask Anindya if that's wrong`);if(owner&&n!=='anindya'&&!OFF&&live)return toast('You are Anindya on this account');{const held=uid&&Object.keys(c).find(k=>c[k]?.uid===uid&&k!==n);if(held&&!owner&&!OFF&&live)return toast(`This account is already ${nm(held)}. Ask Anindya to reset it`)}if(n==='anindya'&&!owner&&!OFF&&live)return toast('Only Anindya\'s own account can pick this name');if(uid&&c[n]?.uid&&c[n].uid!==uid)return toast(`${nm(n)} is already taken by another account`);const old=uid&&Object.keys(c).find(k=>c[k]?.uid===uid&&k!==n);me=n;LS.set('me',me);$('pick').close();pub();if(old)put('claims/'+old,{uid:''});if(uid)put('claims/'+n,{uid});else render()};
 $('mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;LS.set('mode',mode);render()}};
 $('fp').innerHTML='<option value="">Everyone</option>'+opt([...ALL,'fund'].map(i=>[i,nm(i)]));$('fc').innerHTML='<option value="">All categories</option>'+opt(CATS.map(c=>[c,c]));
 $('fs').oninput=e=>{filt.s=e.target.value;render()};$('fp').onchange=e=>{filt.p=e.target.value;render()};$('fc').onchange=e=>{filt.c=e.target.value;render()};
