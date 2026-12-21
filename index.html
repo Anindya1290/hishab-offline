@@ -367,8 +367,82 @@ function parse(line,ctx={}){
  let what=s.replace(/\s+/g,' ').replace(/ ([,.])/g,'$1').trim().replace(/^(?:(?:paid|for|on|[-:,.])\s*)+/i,'').replace(/(?:\s*(?:[-:,]|\bfor|\bpaid|\bon))+$/i,'').trim();const cat=guess(line);
  what=what?what[0].toUpperCase()+what.slice(1):cat==='Other'?'Expense':cat;
  return{...b0,kind:'expense',amount:+amount.toFixed(2),payers:pay,split,what,cat}}
-function parseAll(t){let date=null;const r=[];for(const l of t.split(/\n|;/)){if(!l.trim())continue;const p=parse(l,{date});if(p.only)date=p.only;else{if(!p.bad)p.plan=matchPlan(p);r.push(p)}}return r}
-window.__t={parse,parseAll,calc,entries};
+function parse2(line,ctx={}){
+ const raw=line;let date=ctx.date||today(),hasDate=false;
+ let s=' '+fz(String(line)).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[“”"]/g,' ').replace(/\s+/g,' ').trim()+' ';
+ s=s.replace(/(টাকা)/g,' tk ').replace(/(রুপি|রুপী)/g,' inr ').replace(/\/-/g,' ').replace(/(\d)\s*(inr|bdt|tk|taka|rs|rupees?|rupi)\b/gi,'$1 $2').replace(/\b(inr|bdt|tk|rs)\.?(?=\d)/gi,'$1 ').replace(/([₹৳])/g,' $1 ').replace(/\s*(->|→|=>)\s*/g,' to ').replace(/^\s*settle(?:d)?\s*:?/i,' ');
+ const cut=(re,fn)=>{const k=s.match(re);if(k){s=s.replace(re,' ');fn&&fn(k)}return k};
+ const setD=(d,mo,y)=>{date=(y||(mo>=6?2026:2027))+'-'+pad(mo+1)+'-'+pad(d);hasDate=true},shift=n=>{const d=new Date();d.setDate(d.getDate()+n);date=iso(d);hasDate=true};
+ const ms='(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+ cut(new RegExp('\\b(?:on )?(\\d{1,2})(?:st|nd|rd|th)? ?'+ms+'\\b(?: ?(20\\d\\d))?','i'),k=>setD(+k[1],MON.indexOf(k[2].toLowerCase()),+k[3]))||cut(new RegExp('\\b(?:on )?'+ms+' (\\d{1,2})(?:st|nd|rd|th)?\\b(?! ?(?:inr|rs|tk|taka|bdt|₹|৳|rup))','i'),k=>setD(+k[2],MON.indexOf(k[1].toLowerCase())))||cut(/\b(\d{1,2})\/(\d{1,2})(?:\/(?:20)?(\d\d))?\b/,k=>{if(+k[2]>=1&&+k[2]<=12)setD(+k[1],+k[2]-1,k[3]?2000+ +k[3]:0)})||cut(/\b(porshu|day before yesterday)\b/i,()=>shift(-2))||cut(/\b(yesterday|gotokal|goto kal|kalke raate|kal raate|last night)\b/i,()=>shift(-1))||cut(/\b(today|ajke|aaj|aj|tonight|ajke raate)\b/i,()=>{date=today();hasDate=true});
+ cut(/\b(?:at )?\d{1,2}(?::\d\d)? ?(?:am|pm)\b/i);
+ if(hasDate&&!/\d/.test(s)&&!s.replace(/[\s:,.-]/g,''))return{only:date};
+ const CU='(?:₹|৳|inr|bdt|tk\\.?|taka|rs\\.?|rupees?|rupi)';
+ let cur=/₹|\binr\b|\brs\b|\brupee|\brupi\b/i.test(s)?'INR':/৳|\bbdt\b|\btk\b|\btaka\b/i.test(s)?'BDT':null;const sure=!!cur;cur||=lcur||(date>='2026-12-20'&&date<='2027-01-01'?'INR':'BDT');
+ s=s.replace(new RegExp('(^|\\s)'+CU+'(?=\\s|$)','gi'),' ');
+ const b0={date,cur,sure,raw};
+ const NM='(?:'+[...ALL,'prothom','pritam','prit'].sort((a,b)=>b.length-a.length).join('|')+')',MEW='(?:me|i|ami|amar|amake|amr|myself|nijer|nije)';
+ const P=w=>{w=w.toLowerCase();if(/^(me|i|ami|amar|amake|amr|myself)$/.test(w))return me||'anindya';return pid(w)};
+ const nb=x=>+String(x).replace(/,/g,'');
+ // counts like "4 jon", "5 people", "2 rooms"
+ let count=null,mult=1;cut(/\b(\d{1,2}) ?(?:jon|jn|people|persons?|ppl|members?|heads?)\b/i,k=>count=+k[1]);
+ cut(/\b(?:per|each|proti) (room|night|ticket|plate|car|jeep|bottle|pc|piece)s?\b.*?\b(\d{1,2}) ?\1s?\b/i,k=>mult=+k[2])||cut(/\b(\d{1,2}) ?(?:rooms?|nights?|tickets?|plates?|cars?|jeeps?|bottles?|pcs|pieces?)\b/i,k=>{if(/\b(per|each|proti)\b/i.test(s))mult=+k[1];else s+=' '+k[0]+' '});
+ // each markers
+ let each=false;const EACHW='(?:each|kore|kre|per ?head|per ?person|pp|jon ?proti|proti ?jon|matha ?pichu|a head)';
+ let amount=0,pay={},m;
+ // multi-payer pairs: "prothomesh 500 maruf 200"
+ const pr=[...s.matchAll(new RegExp('\\b('+NM+'|'+MEW+')\\b (?:paid |dise |dilo |dilam |gave |pay korse )?(\\d[\\d,]*(?:\\.\\d+)?)(k\\b)?(?! ?'+EACHW+')','gi'))];
+ if(pr.length>1){for(const k of pr){const i=P(k[1]),v=nb(k[2])*(k[3]?1000:1);if(!i)continue;pay[i]=(pay[i]||0)+v;amount+=v;s=s.replace(k[0],' ')}}
+ if(!amount){const nums=[...s.matchAll(/(?<![\w.])(\d[\d,]*(?:\.\d+)?)(k\b)?/gi)].map(k=>({r:k[0],v:nb(k[1])*(k[2]?1000:1),i:k.index}));
+  const em=s.match(new RegExp('(\\d[\\d,]*(?:\\.\\d+)?) ?'+EACHW+'\\b|\\b'+EACHW+' (\\d[\\d,]*(?:\\.\\d+)?)','i'));
+  if(em){amount=nb(em[1]||em[2]);each=true;s=s.replace(em[0],' ')}
+  else if(nums.length){const c=nums.sort((a,b)=>b.v-a.v)[0];amount=c.v;s=s.replace(c.r,' ')}}
+ if(!amount)return{...b0,bad:'No amount found'};
+ amount*=mult;
+ const t=' '+s.toLowerCase().replace(/[,.!?]/g,' ').replace(/\s+/g,' ')+' ';
+ const names=x=>[...x.matchAll(new RegExp('\\b(?:'+NM+'|'+MEW+')\\b','gi'))].map(k=>P(k[0])).filter(Boolean);
+ const NL='((?:'+NM+'|'+MEW+')(?:(?: ?, ?| and | & | o | ar | aar | )(?:'+NM+'|'+MEW+'))*)';
+ // ---- package
+ if(/\b(package|pakage|packege|gobangla|agency)\b/i.test(t)){const w=names(t);return{...b0,kind:'pkg',amount:+amount.toFixed(2),who:w[0]||me||'anindya'}}
+ // ---- transfers
+ const splitty=/\b(except|without|excluding|bade|baad|chara|each|kore|jon|split|shared|between|among|sobai|everyone|all|for)\b/.test(t);
+ const TV='(?:gave|give|gives|sent|send|returned|return|repaid|paid back|pay back|back|ferot|transfer(?:red)?|settled?)';
+ if(!Object.keys(pay).length){
+  if(m=t.match(new RegExp('\\b('+NM+'|'+MEW+')\\b (?:has |have )?'+TV+'\\b (?:back )?(?:to )?('+NM+'|me|amake)\\b','i'))||!splitty&&t.match(new RegExp('\\b('+NM+'|'+MEW+')\\b (?:paid|dise|dilo|dilam|diyeche|pay korse) ('+NM+'|me|amake)\\b(?! er| jonno)','i'))||!splitty&&t.match(new RegExp('\\b('+NM+'|'+MEW+')\\b (?:to|ke|k) ('+NM+'|me)\\b','i'))||!splitty&&t.match(new RegExp('\\b('+NM+'|'+MEW+')\\b ('+NM+')\\b (?:ke|k)\\b','i'))){const a=P(m[1]),b=P(m[2]);if(a&&b&&a!==b)return{...b0,kind:'transfer',amount,from:a,to:b}}
+  if(m=t.match(new RegExp('\\b('+NM+')\\b (?:paid|gave|returned|sent|dise|dilo) (?:me|amake) ?(?:back)?\\b','i'))){const a=P(m[1]);if(a&&a!==(me||'anindya'))return{...b0,kind:'transfer',amount,from:a,to:me||'anindya'}}
+  if(!splitty&&(m=t.match(new RegExp('\\b('+NM+')\\b (?:ke|k) (?:dilam|dilm|dichi|disi|ferot|return|diye dilam|dise|dilo|diyeche|pathaise|pathalo|pathalam)','i')))||t.match(new RegExp('^\\s*(?:i |ami )?(?:gave|give|sent|returned|paid back|repaid|dilam|dilm|disi|dichi|ferot dilam)\\b (?:back )?(?:to )?('+NM+')\\b','i'))||t.match(new RegExp('\\b(?:gave|sent|returned|paid back|repaid|give) (?:back )?(?:to )?('+NM+')\\b','i'))){const sub=t.match(new RegExp('^\\s*('+NM+')\\b','i')),a=sub&&P(sub[1])!==P(m[1])?P(sub[1]):me||'anindya',b=P(m[1]);if(a!==b)return{...b0,kind:'transfer',amount,from:a,to:b}}
+  if((m=t.match(new RegExp('\\b('+NM+')\\b (?:owes|owed) (?:me|amake)\\b','i')))&&/\b(paid|gave|returned|dise|dilo|back|now)\b/.test(t)){const a=P(m[1]);return{...b0,kind:'transfer',amount,from:a,to:me||'anindya'}}
+  if(!splitty&&(m=t.match(new RegExp('\\b('+NM+')\\b (?:to|ke) ('+NM+')\\b','i')))){const a=P(m[1]),b=P(m[2]);if(a!==b)return{...b0,kind:'transfer',amount,from:a,to:b}}}
+ // ---- payer
+ let used=[];
+ if(!Object.keys(pay).length){
+  if(m=t.match(new RegExp('\\b(?:paid by|by|from|theke) ('+NM+'|me)\\b','i'))||t.match(new RegExp('\\b('+NM+'|'+MEW+')\\b (?:has |have )?(?:paid|pay korse|pay korlo|dise|dilo|dilam|disi|dichi|diyeche|spent|bought|kinse|kinlo|kinlam|treat|er treat|khawaise|khawalo)\\b','i'))||t.match(new RegExp('\\b(?:paid|dilam|disi|dichi|kinlam)\\b','i'))&&[0,'me']){pay={[P(m[1])||me||'anindya']:amount};used.push(m[0])}
+ }
+ // ---- split
+ let split=null;const p0=Object.keys(pay)[0];
+ const tt=used.reduce((a,u)=>a.replace(u,' '),t);
+ const incl=tt.match(new RegExp('\\b(?:between|among|amongst|shared by|split by|split with|split between|for|only|with|sathe|niye) '+NL+'\\b','i'))||tt.match(new RegExp(NL+' (?:er jonno|jonno|der jonno|share|sathe)\\b','i')),inclN=incl?[...new Set(names(incl[1]))]:[];
+ const poss=tt.match(new RegExp('\\b('+NM+')\\b (?:er|r|\'s) (?!jonno|treat|theke|kache)','i'));
+ const personal=/\b(personal|nijer|only me|just me|for myself|amar nijer|own|by myself|nije|individual)\b/.test(tt)||/\bfor me\b(?! ?(?:,|and|o|ar)? ?(?:me|i|prothomesh|pritangshu|prangon|anindya|niloy|maruf))/.test(tt)||/^\s*(my|amar) /.test(tt)||!!poss;
+ if(incl&&inclN.length>=2){let ws=inclN;if(/\bwith|sathe\b/i.test(incl[0])&&p0&&!ws.includes(p0))ws.push(p0);split=ws}
+ else if(m=tt.match(new RegExp('\\b(?:except|without|excluding|excl|not for|minus|but not) '+NL+'\\b','i'))||tt.match(new RegExp(NL+' (?:bade|baad|baade|chara|bad)\\b','i'))){const no=names(m[1]);split=ALL.filter(i=>!no.includes(i))}
+ else if(personal){const who1=poss?P(poss[1]):(p0||(()=>{const c=[...new Set(names(t))].filter(x=>x!==(me||'anindya')||/\b(me|i|ami)\b/.test(t));return c.length===1?c[0]:null})()||me||'anindya');split=[who1];if(!p0)pay={[who1]:amount}}
+ else if(incl){let ws=inclN;if(/\bwith|sathe\b/i.test(incl[0])&&p0&&!ws.includes(p0))ws.push(p0);split=ws}
+ else{const ws=[...new Set(names(tt))];if(ws.length>=2)split=ws}
+ if(!Object.keys(pay).length){const cand=[...new Set(names(t))];const single=cand.length===1&&(!split||split.length===ALL.length)?cand[0]:null;pay={[single||me||'anindya']:amount}}
+ const pp=Object.keys(pay)[0];
+ if(split&&split.length&&count&&split.length!==count&&split.length+1===count&&!split.includes(pp))split.push(pp);
+ if(!split&&count){if(count===ALL.length)split=ALL;else if(count===1)split=[pp]}
+ split=(split&&split.length?split:ALL).filter(i=>ALL.includes(i));if(!split.length)split=ALL;
+ let warn='';if(count&&split.length!==count)warn=`You said ${count} people but I can only tell ${split.length}. Tap Edit and pick who shared it.`;
+ if(each){amount*=count&&split.length!==count?count:split.length;if(Object.keys(pay).length===1)pay={[pp]:amount}}
+ // ---- what
+ let what=s.replace(new RegExp('\\b(?:'+NM+'|'+MEW+')\\b','gi'),' ').replace(/\b(paid|pay korse|pay korlo|dise|dilo|dilam|disi|dichi|diyeche|spent|bought|kinse|kinlo|kinlam|by|from|theke|er|der|jonno|kore|kre|each|jon|for|all|everyone|every one|sobai|sobar|between|among|amongst|shared|split|with|sathe|except|without|excluding|bade|baad|baade|chara|only|personal|nijer|own|and|o|ar|aar|the|on|in|of|at|to|ke|k|ta|ti|per|head|person|proti|matha|pichu|amar|my|treat|khawaise|khawalo|just|myself|nije|na|hoise|hoyeche|kinte|ar|total|tot|mot|moto)\b/gi,' ').replace(/\b\d[\d,.]*\b/g,' ').replace(/[,:;\-–]+/g,' ').replace(/\s+/g,' ').trim();
+ const cat=guess(raw);what=what?what[0].toUpperCase()+what.slice(1):cat==='Other'?'Expense':cat;
+ return{...b0,kind:'expense',amount:+amount.toFixed(2),payers:pay,split,what,cat,warn}}
+
+function parseAll(t){let date=null;const r=[];for(const l of t.split(/\n|;/)){if(!l.trim())continue;const p=parse2(l,{date});if(p.only)date=p.only;else{if(!p.bad)p.plan=matchPlan(p);r.push(p)}}return r}
+window.__t={parse,parse2,parseAll,calc,entries};
 const canAI=()=>!!AI&&!OFF&&navigator.onLine&&Date.now()>aiOff;
 const aiPrompt=t=>`You read expense notes for 6 friends (Maruf joined on 21 Dec) on a trip from Bangladesh to Kolkata, Sikkim and Darjeeling, 20 Dec 2026 to 1 Jan 2027. Notes may be English, Bangla or Banglish, full of typos.
 People (id: name): ${PEOPLE.map(p=>p.id+': '+p.name).join(', ')}. "fund" is the group's common fund.
@@ -571,7 +645,7 @@ const setCur=c=>{lcur=c;LS.set('lcur',c)};
 /* ---------- quick box ---------- */
 function preview(){LS.set('draft',$('q').value);const im=imported($('q').value);if(im){PV=[];$('pv').innerHTML=`<div class="pv"><b>${im.length} offline ${im.length===1?'entry':'entries'} to add</b></div>`;$('qs').textContent='Add them';return[]}
  const t=$('q').value,ai=!!aiRes&&aiRes.text===t,r=ai?aiRes.list:parseAll(t);PV=r;
- $('pv').innerHTML=(ai?'<p class="s" style="margin:10px 0 0">Claude read it like this. Fix anything with Edit, then save.</p>':'')+r.map((p,i)=>p.bad?`<div class="pv"><span class="minus">${esc(p.raw)}: no amount found</span></div>`:`<div class="pv"><span><b>${p.kind==='transfer'?`${nm(p.from)} gives ${nm(p.to)}`:p.kind==='pkg'?`${nm(p.who)}'s package payment`:esc(p.what)}</b> <b class="n">${orig(p)}</b>${p.sure?'':` <button class="txt" data-flip="${i}">${p.cur}? Switch</button>`}<br><small>${dl(p.date)}${p.kind!=='expense'?(p.kind==='pkg'?', own share, not split':''):`, ${esc(who(p))} paid, shared by ${esc(sh(p))}, ${money(bdt(p)/sp(p).length)} each${p.plan&&pfind(p.plan)?`<br>Pays the plan's ${esc(pfind(p.plan).x.x)}`:''}`}</small></span><button data-pe="${i}">Edit</button></div>`).join('')+(ai&&aiRes.unclear.length?`<p class="minus" style="margin:8px 0 0">Couldn't read: ${aiRes.unclear.map(esc).join(' · ')}</p>`:'')+(ai&&!r.length?'<p class="minus" style="margin:8px 0 0">No amount found. Add a number, like 300.</p>':'');
+ $('pv').innerHTML=(ai?'<p class="s" style="margin:10px 0 0">Claude read it like this. Fix anything with Edit, then save.</p>':'')+r.map((p,i)=>p.bad?`<div class="pv"><span class="minus">${esc(p.raw)}: no amount found</span></div>`:`<div class="pv"><span><b>${p.kind==='transfer'?`${nm(p.from)} gives ${nm(p.to)}`:p.kind==='pkg'?`${nm(p.who)}'s package payment`:esc(p.what)}</b> <b class="n">${orig(p)}</b>${p.sure?'':` <button class="txt" data-flip="${i}">${p.cur}? Switch</button>`}<br><small>${dl(p.date)}${p.kind!=='expense'?(p.kind==='pkg'?', own share, not split':''):`, ${esc(who(p))} paid, shared by ${esc(sh(p))}, ${money(bdt(p)/sp(p).length)} each${p.plan&&pfind(p.plan)?`<br>Pays the plan's ${esc(pfind(p.plan).x.x)}`:''}${p.warn?`<br><b class="minus">${esc(p.warn)}</b>`:''}`}</small></span><button data-pe="${i}">Edit</button></div>`).join('')+(ai&&aiRes.unclear.length?`<p class="minus" style="margin:8px 0 0">Couldn't read: ${aiRes.unclear.map(esc).join(' · ')}</p>`:'')+(ai&&!r.length?'<p class="minus" style="margin:8px 0 0">No amount found. Add a number, like 300.</p>':'');
  const g=r.filter(p=>!p.bad).length;$('qs').textContent=t.trim()&&canAI()&&!ai?'Next':g>1?`Save ${g}`:'Save';return r}
 $('q').addEventListener('input',preview);
 $('allact').onclick=()=>{mode='act';LS.set('mode',mode);location.hash='#entries';route()};
