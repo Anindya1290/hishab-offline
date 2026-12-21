@@ -3,98 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hishab Offline</title>
+<title>Sikkim tour hishab</title>
 <meta name="theme-color" content="#1263cf">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hishab Offline">
+<meta name="apple-mobile-web-app-title" content="Hishab">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a2e);--ink:light-dark(#10233c,#eaf2fc);--soft:light-dark(#536479,#a3b6cd);--line:light-dark(#d5dfeb,#27415f);--field:light-dark(#eef5fd,#12273f);--sky:#1263cf;--hot:#d9272e;--green:light-dark(#157a43,#6fdb9c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a2e);--ink:light-dark(#10233c,#eaf2fc);--soft:light-dark(#536479,#a3b6cd);--line:light-dark(#d5dfeb,#27415f);--field:light-dark(#eef5fd,#12273f);--sky:light-dark(#1263cf,#0f4fa8);--link:light-dark(#0f56b5,#8cc1ff);--red:light-dark(#c8232c,#ff8a8a);--green:light-dark(#157a43,#6fdb9c);--hot:#d9272e;--hd:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--sky);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
-header h1{font-size:22px;margin:0}header p{margin:4px 0 0;font-size:14px;opacity:.9}
-.me{display:flex;align-items:center;gap:12px;margin-top:14px;background:#ffffff1f;border-radius:14px;padding:10px 12px;color:#fff;border:0;width:100%;text-align:start;font:inherit}
-.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid #fff}
-.me b{font-size:20px;display:block}.me small{opacity:.85}
-main{max-width:640px;margin:0 auto;padding:16px}
-label,.lb{display:block;font-weight:600;font-size:14px;margin-top:14px}
-input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;padding:10px 12px;font:inherit;font-size:16px;margin-top:4px}
-button{font:inherit;cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--field);color:inherit;font-weight:600}
-.go{background:var(--hot);color:#fff;width:100%;font-size:18px;min-height:52px;margin-top:18px}
-.seg{display:flex;background:var(--field);border-radius:10px;padding:3px;margin-top:4px}.seg button{flex:1;background:none;min-height:40px;padding:6px}.seg button[aria-pressed=true]{background:var(--sky);color:#fff}
-.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ch button{border:1px solid var(--line);background:none;padding:6px 12px}.ch button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:transparent}
-.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:18px}
-.it{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.it small{display:block;color:var(--soft)}.it b.n{white-space:nowrap}
-.send{background:var(--green);color:#fff;width:100%;min-height:52px;font-size:17px}
-.s{color:var(--soft);font-size:14px}textarea{width:100%;min-height:80px;font:12px monospace;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:inherit;padding:8px}
-dialog{border:0;border-radius:16px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04101fb3}
-#names{display:grid;grid-template-columns:1fr 1fr;gap:8px}#names button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px}#names .av{width:64px;height:64px;font-size:22px;border-color:transparent}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:calc(100vw - 24px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.1;margin:0}h2{font-size:24px;margin-bottom:10px}h3{font-size:18px}
+p{margin:0 0 10px}small,.s{font-size:14px;color:var(--soft)}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}.plus{color:var(--green)}.minus{color:var(--red)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--field);font-weight:600}
+button.txt{background:none;color:var(--link);padding:8px 6px}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;margin-top:4px}
+textarea{width:100%;min-height:70px;font:12px monospace;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:8px}
+label,.lb{display:block;font-weight:600;font-size:14px;margin-top:12px}
 :focus-visible{outline:3px solid #ffc928;outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 14px/1 var(--hd);position:relative;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+header{background:var(--sky);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+#art{position:absolute;inset:auto 0 0 0;width:100%;height:120px}
+header .w{position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px}.top b{font:700 18px/1.1 var(--hd)}
+#st{font-size:13px;margin-top:3px;opacity:.95}
+#who{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 6px;background:none;color:#fff}#who .av{width:48px;height:48px;border:3px solid #fff}#who small{color:#fff;font-size:12px;font-weight:700}
+#hero{padding:8px 0 110px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+#hero h1{font-size:clamp(38px,11vw,60px);font-weight:800}#hero p{margin:0;font-size:16px}
+.bigme{background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0}.bigme .av{width:clamp(92px,28vw,170px);height:clamp(92px,28vw,170px);border:4px solid #fff;font-size:34px}.bigme b{font:700 17px/1.1 var(--hd)}.bigme small{color:#fff;font-size:12px;opacity:.85}
+.sync{margin-top:-90px;position:relative;z-index:2;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line)}
+.sync b{display:block}.sync .go2{background:var(--green);color:#fff;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px;background:var(--bg)}
+.seg{display:flex;background:var(--field);border-radius:10px;padding:3px;margin-top:4px}.seg button{flex:1;background:none;min-height:40px;padding:6px 4px;font-size:14px}.seg button[aria-pressed=true]{background:var(--sky);color:#fff}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ch button{border:1px solid var(--line);background:none;padding:4px 10px 4px 4px;display:flex;align-items:center;gap:6px;min-height:40px}.ch button .av{width:30px;height:30px;font-size:12px}.ch button[aria-pressed=true]{background:var(--sky);color:#fff;border-color:transparent}
+.ch2 button{padding:6px 12px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.go{background:var(--hot);color:#fff;width:100%;font-size:18px;min-height:52px;margin-top:16px}
+.it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.it small{display:block;color:var(--soft)}.it .r{text-align:end}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}.tri small{display:block;font-size:13px;line-height:1.25}.tri b{font:800 clamp(18px,5.2vw,25px)/1.15 var(--hd);font-variant-numeric:tabular-nums}
+.tr{background:var(--field);border-radius:6px;overflow:hidden}.tr i{display:block;height:100%;background:var(--sky)}
+.bal{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.bal .bar{grid-column:2/4;height:9px;position:relative;background:linear-gradient(var(--line),var(--line)) 50% 0/2px 100% no-repeat}.bar i{position:absolute;inset-block:0;border-radius:3px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.day{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.day.now{border:2px solid var(--sky)}.day ol{padding-left:0;list-style:none;margin:8px 0 0}.day li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:4px 0;font-size:15px}.day li b{font-size:13px;color:var(--soft)}
+.ac{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.ac small{display:block}
+nav{position:fixed;z-index:5;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;max-width:130px;text-align:center;text-decoration:none;color:var(--soft);font-weight:600;font-size:14px;padding:11px 2px;border-radius:10px}nav a[aria-current]{background:var(--sky);color:#fff}
+body:not([data-tab=home]) #hero{display:none}body:not([data-tab=home]) #art{display:none}body:not([data-tab=home]) header{padding-bottom:12px}body:not([data-tab=home]) .sync{margin-top:12px}
+dialog{border:0;border-radius:16px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04101fb3}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:8px}#names button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;height:auto}#names .av{width:84px;height:84px;font-size:26px}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:calc(100vw - 24px)}
 </style>
 </head>
-<body>
-<header><h1>Hishab Offline</h1><p>Works with no internet. Send everything to the hishab app when you're online.</p>
-<button class="me" id="me"></button></header>
-<main>
-<div class="seg" id="kind"><button data-k="expense">Shared spend</button><button data-k="own">Only mine</button><button data-k="pkg">Package</button><button data-k="transfer">Money given</button></div>
+<body data-tab="home">
+<header>
+<svg id="art" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 110 120 60 220 92 360 30 450 70 600 4 720 66 830 26 960 82 1080 44 1200 78V150H0Z" fill="#fff" fill-opacity=".28"/>
+<path d="M600 4 652 31 628 42 606 32 578 52 556 23ZM360 30 400 48 372 58 352 46 320 48ZM830 26 872 44 846 54 826 42 796 38Z" fill="#fff"/>
+<path d="M0 138 160 88 300 122 470 76 640 124 800 80 980 126 1200 92V150H0Z" fill="#fff" fill-opacity=".5"/></svg>
+<div class="w"><div class="top"><div><b>Sikkim tour hishab</b><div id="st" role="status"></div></div><button id="who" aria-label="Who am I"></button></div>
+<div id="hero"><div><p id="hk">My balance</p><h1 class="n" id="hv">–</h1><p id="hs" class="n" style="font-size:14px;opacity:.9"></p></div><button id="bigme" class="bigme" aria-label="Who am I"></button></div></div>
+</header>
+<main class="w">
+<div class="sync" id="sync"></div>
+
+<section id="v-home">
+<div class="card" id="add"><h2>Add a spend</h2>
+<div class="seg" id="kind"><button data-k="expense">Shared</button><button data-k="own">Only mine</button><button data-k="pkg">Package</button><button data-k="transfer">Gave money</button></div>
 <div class="g2"><label>Amount<input id="amt" inputmode="decimal" placeholder="0"></label><div><span class="lb">Currency</span><div class="seg" id="cur"><button data-c="INR">₹ INR</button><button data-c="BDT">৳ BDT</button></div></div></div>
-<div id="own" class="ch" hidden><button data-own="tax">Travel tax ৳1,056</button><button data-own="bus">Bus seat to Dhaka ৳2,000</button></div>
+<div id="own" class="ch ch2" hidden><button data-own="tax">Travel tax ৳1,056</button><button data-own="bus">Bus seat to Dhaka ৳2,000</button></div>
 <div id="fx"><label>What for<input id="what" placeholder="Momo at MG Marg"></label>
 <span class="lb" id="payl">Who paid</span><div class="ch" id="pay"></div>
-<div id="spw"><span class="lb">Shared by</span><div class="ch" id="split"></div><button style="margin-top:6px" id="all">Everyone</button></div></div>
-<div id="tx"><span class="lb">Who gave</span><div class="ch" id="from"></div><span class="lb">Who got it</span><div class="ch" id="to"></div></div>
+<div id="spw"><span class="lb">Shared by</span><div class="ch" id="split"></div><button class="txt" id="all">Everyone</button></div></div>
+<div id="tx" hidden><span class="lb">Who gave</span><div class="ch" id="from"></div><span class="lb">Who got it</span><div class="ch" id="to"></div></div>
 <label>Date<input type="date" id="date"></label>
-<button class="go" id="save">Save on this phone</button>
-<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="cnt">Not sent yet</b><button id="clear" hidden>Clear sent</button></div><div id="list"></div>
-<button class="send" id="send" hidden style="margin-top:12px">Send to the hishab app</button>
-<p class="s" id="how" hidden>Copied. In the hishab app, paste it into the "Type what was spent" box and tap <b>Add them</b>. Sending twice never adds anything twice.</p>
-<textarea id="code" hidden readonly aria-label="Code to paste"></textarea>
-<a id="open" hidden href="https://claude.ai/artifact/XQH47BUFMg4u8RHByv7YsR" style="display:block;margin-top:10px;font-weight:700">Open the hishab app</a></section>
-<p class="s" style="margin-top:16px">Install it once while online: on Android, Chrome menu → Add to Home screen. On iPhone, Safari share button → Add to Home Screen. After that it opens with no signal.</p>
+<p class="s" id="asme" style="margin:10px 0 0"></p>
+<button class="go" id="save">Save</button></div>
+<div class="card" id="pendc" hidden><div class="row sp"><h3 id="cnt"></h3></div><div id="pend"></div></div>
+<section class="card" id="mine"></section>
+<div class="card"><h2>Who is plus, who is minus</h2><div id="bals"></div></div>
+<div class="card"><h2>Who pays whom</h2><div id="pays"></div><p class="s" style="margin-top:8px">Mark payments as done in the live hishab when you have net.</p></div>
+</section>
+
+<section id="v-plan" hidden><div id="plan"></div></section>
+
+<section id="v-act" hidden>
+<div class="card"><h2>Activity</h2><div id="act"></div></div>
+<div class="card"><h3>Paste an update code</h3><p class="s" style="margin-top:6px">Only needed if the numbers didn't update by themselves (mostly on iPhone). In the live hishab, the button under "No signal?" also copies a code. Paste it here.</p><textarea id="pc" aria-label="Update code"></textarea><button id="pcb" style="margin-top:8px">Update numbers</button></div>
+</section>
 </main>
+<nav aria-label="Sections"><a href="#home">Home</a><a href="#plan">Plan</a><a href="#act">Activity</a></nav>
 <dialog id="pick"><h2 style="margin-top:0">Who are you?</h2><p class="s">Everything you save is marked as added by you.</p><div id="names"></div></dialog>
+<textarea id="code" hidden readonly aria-label="Code to paste"></textarea>
 <div id="toast" hidden></div>
 <script>
 {
+const LIVE='https://claude.ai/artifact/XQH47BUFMg4u8RHByv7YsR';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P=[['prothomesh','Prothomesh','#1263cf','Pm'],['pritangshu','Pritangshu','#c8232c','Pt'],['prangon','Prangon','#157a43','Pn'],['anindya','Anindya','#a86400','An'],['niloy','Niloy','#7a3fb0','Ni']],ALL=P.map(p=>p[0]),N=Object.fromEntries(P.map(p=>[p[0],p]));
-const av=id=>`<span class="av" style="background:${N[id][2]}">${N[id][3]}</span>`,nm=id=>N[id]?.[1]||'Someone';
+const P=[['anindya','Anindya','#a86400','An'],['pritangshu','Pritangshu','#c8232c','Pt'],['prothomesh','Prothomesh','#1263cf','Pm'],['prangon','Prangon','#157a43','Pn'],['niloy','Niloy','#7a3fb0','Ni']],ALL=P.map(p=>p[0]),N=Object.fromEntries(P.map(p=>[p[0],p]));
 const LS={get(k,d){try{const v=localStorage.getItem('ho.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ho.'+k,JSON.stringify(v));return true}catch{return false}}};
+let S=LS.get('snap',null);
+const nm=id=>N[id]?.[1]||'Someone',av=id=>N[id]?`<span class="av" style="background:${N[id][2]}">${N[id][3]}${S?.faces?.[id]?`<img src="${S.faces[id]}" alt="">`:''}</span>`:'<span class="av" style="background:#536479">?</span>';
 const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const f0=n=>Math.round(Math.abs(n)).toLocaleString('en-IN'),tk=n=>'৳'+f0(n),sg=n=>n>=1?'+':n<=-1?'−':'';
+const dl=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}catch{return d}};
+const tm=t=>{try{return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch{return''}};
 const KW=[['Permits / Tickets',/permit|visa|tax|border/i],['Transport',/train|bus|cab|taxi|car|jeep|sumo|toto|auto|metro|fare|uber|ola/i],['Entry Fees',/zero ?point|museum|ropeway|cable|zoo|monastery|zipline|entry|ticket/i],['Accommodation',/hotel|room|homestay|stay/i],['Food & Drinks',/food|lunch|dinner|breakfast|tea|cha|coffee|momo|thukpa|biriyani|biryani|water|snack|meal|cafe|maggi/i],['Shopping',/shop|jacket|gloves|gift|souvenir|shawl|cap|shoe|chocolate/i],['Miscellaneous',/sim|data|medicine|tip|toilet|porter/i]];
 const OWN={tax:{a:1056,x:'Bangladesh travel tax and port fee',plan:'d1221/c2'},bus:{a:2000,x:'Bus seat Kolkata to Dhaka',plan:'d0101/c4'}};
 let me=LS.get('me',null),items=LS.get('items',[]),F={kind:'expense',cur:LS.get('cur','INR'),pay:me||'anindya',split:[...ALL],from:me||'anindya',to:'anindya'};
 function toast(t){const x=$('toast');x.textContent=t;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,3500)}
-const chips=(a,on)=>a.map(i=>`<button data-i="${i}" aria-pressed="${on.includes(i)}">${nm(i)}</button>`).join('');
-function draw(){$('me').innerHTML=me?`${av(me)}<span><b>You are ${nm(me)}</b><small>Not you? Tap here</small></span>`:`<span class="av" style="background:#ffffff40">?</span><span><b>Who are you?</b><small>Tap to pick your name</small></span>`;
- document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===F.kind));document.querySelectorAll('#cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===F.cur));
+const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(const x of b)o+=String.fromCharCode(x);return btoa(o)},unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+function takeSnap(code){try{const s=String(code).trim().replace(/^.*#snap:/,'');const d=JSON.parse(unb64(s));if(!d||!d.ppl)throw 0;if(S&&S.t>d.t)return'old';S=d;if(!LS.set('snap',S)){const lite={...d,faces:{}};LS.set('snap',lite)}
+ const ids=new Set(d.ids||[]);items.forEach(x=>{if(ids.has(x.id))x.got=true;else if(x.sent&&(x.sent===true||x.sent<d.t)){x.sent=false;x.got=false}});LS.set('items',items);return'ok'}catch{return'bad'}}
+if(location.hash.startsWith('#snap:')){const r=takeSnap(location.hash);history.replaceState(null,'',location.pathname+'#home');setTimeout(()=>toast(r==='ok'?'Numbers updated from the live hishab':r==='old'?'You already have newer numbers':'That update link was broken'),300)}
+/* numbers: snapshot + what's saved here and not yet in it */
+const rate=()=>S?.rate||1.36,bdt=d=>d.cur==='INR'?d.amount*rate():d.amount;
+const pending=()=>items.filter(x=>!x.got);
+function calc(){const p={};for(const id of ALL){const b=S?.ppl?.[id]||{sh:0,pd:0,net:0,mp:0,lt:0,lp:0,G:0,dn:0};p[id]={...b}}
+ const T=S?.T||0,pk=S?.pk||0;
+ for(const x of pending()){const d=x.doc,v=bdt(d);if(d.kind==='transfer'){p[d.from].net+=v;p[d.to].net-=v}else if(d.kind==='pkg'){p[d.who].mp+=v}else if(d.kind==='expense'){const pay=Object.keys(d.payers)[0],n=d.split.length;p[pay].pd+=v;p[pay].net+=v;d.split.forEach(i=>{p[i].sh+=v/n;p[i].net-=v/n})}}
+ for(const id of ALL){const q=p[id];q.lt=Math.max(0,T-q.sh);q.lp=Math.max(0,pk-q.mp);q.dn=q.sh+Math.min(q.mp,pk);q.G=T+pk}
+ const a=ALL.map(id=>({id,v:p[id].net})),pays=[];for(let i=0;i<40;i++){const dr=a.filter(z=>z.v<=-1).sort((x,y)=>x.v-y.v),cr=a.filter(z=>z.v>=1).sort((x,y)=>x.v-y.v);if(!dr.length||!cr.length)break;const x=dr[0],y=cr[0],m=Math.min(-x.v,y.v);pays.push({f:x.id,to:y.id,v:m});x.v+=m;y.v-=m}
+ return{p,pays,T,pk}}
+function drawSync(){const on=navigator.onLine,un=items.filter(x=>!x.sent).length,age=S?tm(S.t):'';
+ $('st').textContent=(on?'Online':'No signal, saving on this phone')+(S?` · numbers from ${age}`:'');
+ $('sync').innerHTML=on?`<span><b>${un?`${un} saved here, not sent yet`:'You have net'}</b><small>${un?'Tap Sync, then paste in the live hishab box and tap Add them':'Tap Sync to open the live hishab and refresh this one'}</small></span><button class="go2" id="go">Sync</button>`
+ :`<span><b>Working offline</b><small>${un?`${un} saved here. They go up when you tap Sync with net`:'Everything you add is kept on this phone'}</small></span>`;
+ $('go')&&($('go').onclick=syncNow)}
+async function syncNow(){const un=items.filter(x=>!x.sent);if(un.length){const code='#hishab:'+b64(JSON.stringify(Object.fromEntries(un.map(x=>['entries/'+x.id,x.doc]))));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{}if(!ok){const c=$('code');c.value=code;c.hidden=false;c.select();try{ok=document.execCommand('copy')}catch{}c.hidden=true}
+  const t=Date.now();un.forEach(x=>x.sent=t);LS.set('items',items);toast(ok?'Copied. Paste it in the live hishab box':'Could not copy. Try again')}
+ setTimeout(()=>{location.href=LIVE},un.length?900:0)}
+function drawHero(c){if(!me){$('hk').textContent='Pick your face';$('hv').textContent='–';$('hs').textContent='';return}const q=c.p[me];$('hk').textContent=q.net>=1?'You get back':q.net<=-1?'You owe the group':'You are even';$('hv').textContent=sg(q.net)+tk(q.net);$('hv').className='n';$('hs').innerHTML=`My share ${tk(q.sh)}<br>Still to spend about ${tk(q.lt+q.lp)}`}
+function drawMine(c){const el=$('mine');if(!me){el.innerHTML='<h2>My money</h2><p class="s">Tap your face at the top to see your own numbers.</p>';return}if(!S){el.innerHTML='<h2>My money</h2><p class="s">No numbers yet. Open the live hishab once with net and tap <b>Open Hishab Offline with today\'s numbers</b> on its Home page.</p>';return}
+ const q=c.p[me],pc=q.G?Math.min(100,q.dn/q.G*100):0,mine=pending().filter(x=>x.doc.kind==='expense'&&x.doc.split.includes(me));
+ el.innerHTML=`<h2>My money</h2><div class="tri"><div><small>My share so far</small><b>${tk(q.sh)}</b><small>+ ${tk(q.mp)} package paid</small></div><div><small>I've paid</small><b>${tk(q.pd)}</b></div><div><small>Still to spend, about</small><b>${tk(q.lt+q.lp)}</b><small>${tk(q.lt)} trip + ${tk(q.lp)} package</small></div></div>
+ <div class="tr" style="height:14px"><i style="width:${pc}%"></i></div><p class="s" style="margin-top:6px">${tk(q.dn)} of about ${tk(q.G)} for my whole trip (shared ${tk(c.T)} + package ${tk(c.pk)})</p>
+ ${c.pk?`<h3 style="margin-top:14px">My package (separate, not split)</h3><div class="row sp" style="margin-top:6px"><span>${tk(q.mp)} paid of ${tk(c.pk)}</span><b class="${q.mp>=c.pk-1?'plus':'minus'}">${q.mp>=c.pk-1?'All paid':tk(c.pk-q.mp)+' due'}</b></div>`:''}
+ ${mine.length?`<p class="s" style="margin-top:10px">Includes ${mine.length} spend${mine.length>1?'s':''} saved on this phone.</p>`:''}`}
+function drawBals(c){const mx=Math.max(1,...ALL.map(i=>Math.abs(c.p[i].net)));$('bals').innerHTML=ALL.map(i=>{const v=c.p[i].net,w=Math.abs(v)/mx*50;return`<div class="bal">${av(i)}<b>${nm(i)}${i===me?' (you)':''}</b><b class="n ${v>=1?'plus':v<=-1?'minus':''}">${sg(v)}${tk(v)}</b><div class="bar"><i style="${v>=0?`left:50%;width:${w}%;background:var(--green)`:`right:50%;width:${w}%;background:var(--red)`}"></i></div></div>`}).join('');
+ $('pays').innerHTML=c.pays.map(p=>`<div class="line"><span class="row" style="flex-wrap:nowrap">${av(p.f)}<span><b>${nm(p.f)}</b> pays <b>${nm(p.to)}</b></span></span><b class="n">${tk(p.v)}</b></div>`).join('')||'<p>Nobody owes anybody.</p>'}
+function drawPend(){const un=items.filter(x=>!x.got);$('pendc').hidden=!un.length;$('cnt').textContent=`Saved on this phone (${un.length})`;
+ $('pend').innerHTML=un.slice(0,60).map(x=>{const d=x.doc,t=d.kind==='transfer'?`${nm(d.from)} gave ${nm(d.to)}`:d.kind==='pkg'?`${nm(d.who)}'s package payment`:esc(d.what),who=d.kind==='transfer'?d.from:d.kind==='pkg'?d.who:Object.keys(d.payers)[0];const sub=d.kind==='expense'?`${nm(who)} paid · ${d.split.length===5?'everyone':d.split.map(nm).join(', ')}`:d.kind==='pkg'?'Own package':'Money given';
+  return`<div class="it">${av(who)}<span><b>${t}</b><small>${dl(d.date)} · ${sub} · ${x.sent?'sent, waiting for refresh':'not sent'}</small></span><span class="r"><b class="n">${d.cur==='INR'?'₹':'৳'}${d.amount.toLocaleString('en-IN')}</b>${x.sent?'':`<button class="txt" data-del="${x.id}" style="display:block;min-height:32px;padding:2px 0">Delete</button>`}</span></div>`}).join('')}
+function drawPlan(){if(!S?.plan?.length){$('plan').innerHTML='<div class="card"><p class="s">The plan shows here after your first refresh from the live hishab.</p></div>';return}const t=today();let nowSet=false;
+ $('plan').innerHTML='<h2 style="margin-top:16px">Plan</h2>'+S.plan.map(d=>{const now=!nowSet&&d.d>=t;if(now)nowSet=true;const cs=d.c.filter(x=>!x[3]);return`<div class="day${now?' now':''}"${now?' id="today"':''}><small>${dl(d.d)}${d.d===t?' · Today':now?' · Next up':''}</small><h3>${esc(d.t)}</h3>${d.st?`<p class="s" style="margin:4px 0 0">Stay: ${esc(d.st)}</p>`:''}
+ <ol>${d.s.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol>${cs.length?`<details style="margin-top:8px"><summary class="s">Costs (${cs.length})</summary>${cs.map(x=>`<div class="line" style="padding:6px 0"><span>${esc(x[0])}${x[4]?' <small>(each pays own)</small>':''}</span><b class="n">${x[2]==='INR'?'₹':'৳'}${(+x[1]).toLocaleString('en-IN')}</b></div>`).join('')}</details>`:''}</div>`}).join('');
+ if(document.body.dataset.tab==='plan')$('today')?.scrollIntoView({block:'start'})}
+function drawAct(){const un=items.filter(x=>!x.sent);let h='';if(un.length)h+=`<h3 class="minus" style="margin:6px 0">On this phone, not sent yet</h3>`+un.map(x=>`<div class="ac">${av(x.doc.by)}<span><b>${nm(x.doc.by)}</b> added ${esc(x.doc.kind==='transfer'?nm(x.doc.from)+' gave '+nm(x.doc.to):x.doc.kind==='pkg'?nm(x.doc.who)+' package payment':x.doc.what)} ${x.doc.cur==='INR'?'₹':'৳'}${x.doc.amount}<small>${tm(x.doc.at)}</small></span></div>`).join('');
+ h+=S?.act?.length?`<h3 style="margin:14px 0 6px">Latest in the live hishab (as of ${tm(S.t)})</h3>`+S.act.map(a=>`<div class="ac">${av(a.by)}<span><b>${nm(a.by)}</b> ${esc(a.w)}<small>${tm(a.t)}</small></span></div>`).join(''):'<p class="s">Activity shows here after your first refresh.</p>';$('act').innerHTML=h}
+const chips=(a,on)=>a.map(i=>`<button data-i="${i}" aria-pressed="${on.includes(i)}">${av(i)}${nm(i)}</button>`).join('');
+function drawForm(){document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===F.kind));document.querySelectorAll('#cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===F.cur));
  const k=F.kind;$('own').hidden=k!=='own';$('fx').hidden=k==='transfer';$('tx').hidden=k!=='transfer';$('spw').hidden=k!=='expense';$('what').parentElement.hidden=k==='pkg';$('payl').textContent=k==='pkg'?'Whose package payment':k==='own'?'Whose own cost':'Who paid';
  $('pay').innerHTML=chips(ALL,[F.pay]);$('split').innerHTML=chips(ALL,F.split);$('from').innerHTML=chips(ALL,[F.from]);$('to').innerHTML=chips(ALL,[F.to]);
- const un=items.filter(x=>!x.sent),sn=items.filter(x=>x.sent);$('cnt').textContent=un.length?`${un.length} not sent yet`:'Nothing waiting to send';
- $('list').innerHTML=[...un,...sn].slice(0,60).map(x=>{const d=x.doc;const t=d.kind==='transfer'?`${nm(d.from)} gave ${nm(d.to)}`:d.kind==='pkg'?`${nm(d.who)}'s package payment`:esc(d.what);const sub=d.kind==='expense'?`${nm(Object.keys(d.payers)[0])} paid, shared by ${d.split.length===5?'everyone':d.split.map(nm).join(', ')}`:d.kind==='pkg'?'Own package':'Money given';return`<div class="it"><span><b>${t}</b><small>${d.date} · ${sub}${x.sent?' · sent':''}</small></span><span style="text-align:end"><b class="n">${d.cur==='INR'?'₹':'৳'}${d.amount}</b>${x.sent?'':`<button data-del="${x.id}" style="display:block;margin-top:4px;padding:2px 8px;min-height:32px;font-size:13px">Delete</button>`}</span></div>`}).join('');
- $('send').hidden=!un.length;$('clear').hidden=!sn.length}
+ $('asme').innerHTML=me?`Saving as <b>${nm(me)}</b>. Not you? Tap your face at the top.`:'Tap your face at the top first.'}
+function render(){const c=calc();$('who').innerHTML=me?av(me)+`<small>${nm(me)}</small>`:'<span class="av" style="background:#ffffff40">?</span><small>Who am I?</small>';
+ $('bigme').innerHTML=me?`${av(me)}<b>You are ${nm(me)}</b><small>Not you? Tap here</small>`:'<span class="av" style="background:#ffffff40">?</span><b>Who are you?</b><small>Tap to pick your face</small>';
+ $('names').innerHTML=P.map(p=>`<button data-n="${p[0]}">${av(p[0])}${p[1]}</button>`).join('');drawSync();drawHero(c);drawForm();drawPend();drawMine(c);drawBals(c);drawPlan();drawAct()}
+function route(){const t=(location.hash.slice(1)||'home').replace(/[^a-z]/g,'');const tab=['home','plan','act'].includes(t)?t:'home';document.body.dataset.tab=tab;['home','plan','act'].forEach(x=>$('v-'+x).hidden=x!==tab);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));if(tab==='plan')$('today')?.scrollIntoView({block:'start'});else scrollTo(0,0)}
+addEventListener('hashchange',route);addEventListener('online',render);addEventListener('offline',render);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.parentElement.id,i=b.dataset.i;
- if(b.dataset.k){F.kind=b.dataset.k;F.plan=null;draw()}else if(b.dataset.c){F.cur=b.dataset.c;LS.set('cur',F.cur);draw()}
- else if(i&&p==='pay'){F.pay=i;draw()}else if(i&&p==='split'){F.split=F.split.includes(i)?F.split.filter(x=>x!==i):[...F.split,i];draw()}else if(i&&p==='from'){F.from=i;draw()}else if(i&&p==='to'){F.to=i;draw()}
- else if(b.dataset.own){const o=OWN[b.dataset.own];F.cur='BDT';$('amt').value=o.a;$('what').value=o.x;F.plan=o.plan;draw()}else if(b.id==='all'){F.split=[...ALL];draw()}else if(b.dataset.del){items=items.filter(x=>x.id!==b.dataset.del);LS.set('items',items);draw()}
- else if(b.dataset.n){me=b.dataset.n;LS.set('me',me);F.pay=F.from=me;$('pick').close();draw()}});
-$('me').onclick=()=>$('pick').showModal();$('names').innerHTML=P.map(p=>`<button data-n="${p[0]}">${av(p[0])}${p[1]}</button>`).join('');
+ if(b.dataset.k){F.kind=b.dataset.k;F.plan=null;drawForm()}else if(b.dataset.c){F.cur=b.dataset.c;LS.set('cur',F.cur);drawForm()}
+ else if(i&&p==='pay'){F.pay=i;drawForm()}else if(i&&p==='split'){F.split=F.split.includes(i)?F.split.filter(x=>x!==i):[...F.split,i];drawForm()}else if(i&&p==='from'){F.from=i;drawForm()}else if(i&&p==='to'){F.to=i;drawForm()}
+ else if(b.dataset.own){const o=OWN[b.dataset.own];F.cur='BDT';$('amt').value=o.a;$('what').value=o.x;F.plan=o.plan;drawForm()}else if(b.id==='all'){F.split=[...ALL];drawForm()}else if(b.dataset.del){items=items.filter(x=>x.id!==b.dataset.del);LS.set('items',items);render()}
+ else if(b.dataset.n){me=b.dataset.n;LS.set('me',me);F.pay=F.from=me;$('pick').close();render()}});
+$('who').onclick=$('bigme').onclick=()=>$('pick').showModal();
 $('save').onclick=()=>{if(!me){$('pick').showModal();return}const a=parseFloat(String($('amt').value).replace(/,/g,''));if(!(a>0))return toast('Enter the amount');const k=F.kind,id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),what=$('what').value.trim(),date=$('date').value||today();
- const d={kind:k==='own'?'expense':k,date,cur:F.cur,amount:a,rate:null,note:'From Hishab Offline',by:me,at:Date.now(),del:false};
+ const d={kind:k==='own'?'expense':k,date,cur:F.cur,amount:a,rate:null,note:'From the phone app',by:me,at:Date.now(),del:false};
  if(k==='transfer'){if(F.from===F.to)return toast('Pick two different people');d.from=F.from;d.to=F.to}
  else if(k==='pkg'){d.who=F.pay;d.what='Package payment';d.cat='Guide / Agency'}
  else{if(k==='expense'&&!F.split.length)return toast('Pick who shares it');d.what=what||'Expense';d.cat=(KW.find(([,r])=>r.test(what))||['Other'])[0];d.payers={[F.pay]:a};d.split=k==='own'?[F.pay]:[...F.split];d.plan=k==='own'&&F.plan&&Object.values(OWN).some(o=>o.plan===F.plan&&o.x===what)?F.plan:null}F.plan=null;
- items.unshift({id,doc:d,sent:false});const ok=LS.set('items',items);$('amt').value='';$('what').value='';draw();toast(ok?'Saved on this phone':'This browser is blocking storage. Keep it open');$('code').hidden=$('how').hidden=$('open').hidden=true};
-const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(const x of b)o+=String.fromCharCode(x);return btoa(o)};
-$('send').onclick=async()=>{const un=items.filter(x=>!x.sent);const code='#hishab:'+b64(JSON.stringify(Object.fromEntries(un.map(x=>['entries/'+x.id,x.doc]))));$('code').value=code;$('code').hidden=$('how').hidden=$('open').hidden=false;
- let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{}if(!ok){$('code').select();try{ok=document.execCommand('copy')}catch{}}
- un.forEach(x=>x.sent=true);LS.set('items',items);draw();$('code').hidden=$('how').hidden=$('open').hidden=false;toast(ok?'Copied. Paste it in the hishab app':'Copy the code below and paste it in the hishab app')};
-$('clear').onclick=()=>{items=items.filter(x=>!x.sent);LS.set('items',items);draw()};
-$('date').value=today();draw();if(!me)setTimeout(()=>{if(!me)$('pick').showModal()},800);
+ items.unshift({id,doc:d,sent:false});const ok=LS.set('items',items);$('amt').value='';$('what').value='';render();toast(ok?(navigator.onLine?'Saved. Tap Sync to send it':'Saved on this phone'):'This browser is blocking storage. Keep it open')};
+$('pcb').onclick=()=>{const r=takeSnap($('pc').value);$('pc').value='';toast(r==='ok'?'Numbers updated':r==='old'?'You already have newer numbers':'That code didn\'t work. Copy it again');render()};
+$('date').value=today();render();route();if(!me)setTimeout(()=>{if(!me)$('pick').showModal()},800);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
