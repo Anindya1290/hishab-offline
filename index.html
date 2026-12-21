@@ -582,7 +582,8 @@ function start(d){if(OFF){$('dl').hidden=true}$('q').value=d?.q??LS.get('draft',
 window.claude?.hot?.snapshot?.(()=>{sync();return{q:$('q').value,F}});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{const chk=()=>{if(navigator.onLine)r.update().catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,10*60000)}).catch(()=>{});
+ let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}const busy=()=>[...document.querySelectorAll('dialog')].some(d=>d.open)||($('q')&&$('q').value.trim());const go=()=>{if(busy())return setTimeout(go,5000);location.reload()};go()})}
 </script>
 </body>
 </html>
