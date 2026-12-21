@@ -35,7 +35,17 @@ function gate(msg,btn,sub,so){let g=G('gate');if(!g){g=document.createElement('d
 async function signIn(){if(!navigator.onLine){G('gsub').textContent='The first sign-in needs internet. After that it works with no signal.';return}
  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  try{await auth.signInWithPopup(p)}catch(e){if(/popup|not-supported|web-storage/.test(e.code||''))return auth.signInWithRedirect(p);G('gsub').textContent='Sign-in did not finish. Try again ('+(e.code||'error')+')'}}
+const b64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function migrate(){const key=location.hash.slice(5);history.replaceState(null,'',location.pathname);migrate.on=1;gate('Copying everything from the old hishab…');
+ try{const r=await fetch('mig.enc?'+Date.now());if(!r.ok)throw new Error('no data file');const buf=new Uint8Array(await r.arrayBuffer());
+  const k=await crypto.subtle.importKey('raw',b64u(key),'AES-GCM',false,['decrypt']);const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12))));
+  if(data['access/list']){await fs.doc('access/list').set({owner:data['access/list'].owner},{merge:true});delete data['access/list']}
+  let b=fs.batch(),n=0;for(const[p,d]of Object.entries(data)){b.set(fs.doc(p),d);if(++n%400===0){await b.commit();b=fs.batch()}}await b.commit();
+  lss('migrated',String(n));location.reload()}catch(e){migrate.on=0;gate('Copy did not work: '+(e.code||e.message||e),null,'Open the same link again with net.',false)}}
 function check(){const em=(user.email||'').toLowerCase();
+ if(location.hash.startsWith('#mig=')&&!migrate.on){fs.doc('access/list').get().then(s=>{if(!s.exists||s.data().owner===em)migrate();else check2(em)}).catch(()=>check2(em));return}
+ check2(em)}
+function check2(em){
  fs.doc('access/list').onSnapshot(s=>{acc=s.data()||{};const ok=acc.owner===em||(acc.emails||[]).includes(em);if(ok){lss('ok',em);gate(null);okRes();if(acc.owner===em)watchReqs()}else wait()},
   ()=>{if(lsg('ok')===em){gate(null);okRes()}else wait()})}
 function wait(){gate(`You're signed in as ${user.email}. Anindya has to let you in once.`,null,'Tell Anindya. This page opens by itself as soon as he does.',true);
