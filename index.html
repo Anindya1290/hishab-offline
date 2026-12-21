@@ -30,7 +30,8 @@ const auth=firebase.auth(),fs=firebase.firestore();
 fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const G=id=>document.getElementById(id),lsg=k=>{try{return localStorage.getItem('fb.'+k)}catch{return null}},lss=(k,v)=>{try{localStorage.setItem('fb.'+k,v)}catch{}};
 let user=null,acc=null,okRes,started=false;const okP=new Promise(r=>okRes=r);
-function gate(msg,btn,sub,so){let g=G('gate');if(!g){g=document.createElement('div');g.id='gate';g.innerHTML='<div><h1>Sikkim tour hishab</h1><p id="gmsg"></p><button id="gbtn"></button><p id="gsub" style="font-size:14px;opacity:.9"></p><button class="so" id="gso" hidden>Use a different Gmail</button></div>';document.body.appendChild(g);G('gbtn').onclick=signIn;G('gso').onclick=()=>auth.signOut().then(()=>location.reload())}
+const _sm=HTMLDialogElement.prototype.showModal;let pendPick=null;HTMLDialogElement.prototype.showModal=function(){const g=G('gate');if(this.id==='pick'&&g&&!g.hidden){pendPick=this;return}return _sm.call(this)};
+function gate(msg,btn,sub,so){let g=G('gate');if(msg){const pk=G('pick');if(pk&&pk.open){pk.close();pendPick=pk}}else if(pendPick){const pk=pendPick;pendPick=null;setTimeout(()=>{if(!pk.open)_sm.call(pk)},50)}if(!g){g=document.createElement('div');g.id='gate';g.innerHTML='<div><h1>Sikkim tour hishab</h1><p id="gmsg"></p><button id="gbtn"></button><p id="gsub" style="font-size:14px;opacity:.9"></p><button class="so" id="gso" hidden>Use a different Gmail</button></div>';document.body.appendChild(g);G('gbtn').onclick=signIn;G('gso').onclick=()=>auth.signOut().then(()=>location.reload())}
  if(!msg){g.hidden=true;return}g.hidden=false;G('gmsg').textContent=msg;G('gbtn').hidden=!btn;G('gbtn').textContent=btn||'';G('gsub').textContent=sub||'';G('gso').hidden=!so}
 async function signIn(){if(!navigator.onLine){G('gsub').textContent='The first sign-in needs internet. After that it works with no signal.';return}
  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -54,7 +55,7 @@ function watchReqs(){if(watchReqs.on)return;watchReqs.on=1;fs.collection('reques
  if(!rs.length){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='reqs';document.body.appendChild(b)}
  b.innerHTML='<b>Wants to join the hishab</b>'+rs.map(r=>`<div class="r"><span>${(r.name||'').replace(/</g,'&lt;')}<br><small>${(r.email||'').replace(/</g,'&lt;')}</small></span><span><button class="ok" data-ok="${r.id}">Let in</button> <button data-no="${r.id}">No</button></span></div>`).join('');
  b.onclick=e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no,r=rs.find(x=>x.id===(ok||no));if(!r)return;if(ok)fs.doc('access/list').set({emails:firebase.firestore.FieldValue.arrayUnion(r.email.toLowerCase())},{merge:true});fs.doc('requests/'+r.id).delete()}},()=>{})}
-auth.getRedirectResult().catch(()=>{});
+document.addEventListener('DOMContentLoaded',()=>{if(!user)gate('Opening…')});auth.getRedirectResult().catch(()=>{});
 auth.onAuthStateChanged(u=>{if(u){user=u;check()}else{user=null;gate('Sign in with your Gmail once. After that it opens even with no signal.','Sign in with Google')}});
 const clean=d=>JSON.parse(JSON.stringify(d));
 const err=e=>{if(e&&e.code==='permission-denied'){const x=new Error('denied');x.code='invalid_argument';return x}return e};
