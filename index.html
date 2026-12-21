@@ -109,7 +109,7 @@ section.v{padding-top:26px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items
 
 .call{display:inline-flex;align-items:center;gap:4px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:8px 12px;min-height:40px;white-space:nowrap;font-size:15px}.ppl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 
-.callrow{display:flex;gap:10px;margin-top:8px;overflow-x:auto;padding-bottom:2px}.callrow a{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#fff;flex:none}.callrow .av{width:34px;height:34px;border:2px solid #fff}.callrow .ph{position:absolute;right:-4px;top:20px;background:#157a43;border-radius:50%;width:18px;height:18px;font-size:10px;display:grid;place-items:center;border:1.5px solid #fff}.callrow small{font-size:11px;font-weight:600;margin-top:2px;color:#fff}body:not([data-tab=home]) .callrow{display:none}
+.calls{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:10px 12px}.callrow{display:flex;gap:14px;overflow-x:auto;align-items:center}.callrow:before{content:"📞 Call";font-weight:700;font-size:14px;color:var(--soft);flex:none}.callrow a{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink);flex:none}.callrow .av{width:38px;height:38px}.callrow .ph{position:absolute;right:-4px;top:24px;background:#157a43;border-radius:50%;width:18px;height:18px;font-size:10px;display:grid;place-items:center;border:1.5px solid #fff}.callrow small{font-size:11px;font-weight:600;margin-top:2px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -131,7 +131,7 @@ body:not([data-tab=home]) #hero{display:none}body:not([data-tab=home]) header{pa
 <path d="M600 4 652 31 628 42 606 32 578 52 556 23ZM360 30 400 48 372 58 352 46 320 48ZM830 26 872 44 846 54 826 42 796 38Z" fill="#fff"/>
 <path d="M0 138 160 88 300 122 470 76 640 124 800 80 980 126 1200 92V150H0Z" fill="#fff" fill-opacity=".5"/></svg>
 <div class="w"><div class="top"><div><b>Sikkim tour hishab</b><div id="sync" role="status">Opening…</div></div>
-<div class="row" style="flex-wrap:nowrap"><button id="cur" aria-label="Switch display currency">৳ BDT</button><button id="who" aria-label="Who am I"></button></div></div><div id="here" class="here" hidden></div><div id="callrow" class="callrow" aria-label="Call"></div>
+<div class="row" style="flex-wrap:nowrap"><button id="cur" aria-label="Switch display currency">৳ BDT</button><button id="who" aria-label="Who am I"></button></div></div><div id="here" class="here" hidden></div>
 </div><svg id="flags" viewBox="0 0 1200 58" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><div class="w"><div id="hero"><div style="grid-area:t"><p id="hk">Loading the group's entries</p><h1 class="n" id="hv">–</h1></div><button id="bigme" class="bigme" aria-label="Who am I" style="grid-area:f"></button><div class="kv" id="hs" style="grid-area:k"></div></div></div>
 </header>
 <style>
@@ -155,10 +155,11 @@ nav[aria-label=Sections] a[aria-current]{background:var(--sky);color:#fff}
 <div class="row sp" style="margin-top:10px"><button class="txt" id="form">Fill a form instead</button><button class="go" id="qs">Save</button></div>
 <details class="s"><summary>How to type it</summary><p style="margin-top:8px">Any way you like: English, Banglish or Bangla, spelling mistakes are fine. It shows what it understood before saving, so check it. Keep it close to these examples. One per line. No payer means you paid, no names means everyone shares.</p>
 <p>prothomesh 500 inr lunch<br>1200 rs taxi split with niloy and prangon<br>300 inr momo except prangon<br>200 tk medicine personal<br>50 inr each toto<br>niloy 2000 prangon 1000 inr hotel<br>niloy gave anindya 500 tk<br>pritangshu 3000 inr to fund<br>800 inr dinner from fund<br>22 dec 250 rs tea</p></details></div>
+<div class="calls"><div id="callrow" class="callrow" aria-label="Call someone"></div></div>
 <section class="mine" id="mine"></section>
+<div style="margin-top:30px"><h2>Who is plus, who is minus</h2><p class="s" style="margin-top:-6px">Plus gets money back, minus owes. Tap a name to see exactly why.</p><div id="bals"></div></div>
 <div id="next"></div>
-<div class="two" style="margin-top:30px"><div><h2>Who is plus, who is minus</h2><p class="s" style="margin-top:-6px">Plus gets money back, minus owes. Tap a name to see exactly why.</p><div id="bals"></div></div>
-<div><div class="row sp"><h2 style="margin:0">Recent activity</h2><button class="txt" id="allact">See all</button></div><div id="recent"></div></div></div>
+<div style="margin-top:30px"><div class="row sp"><h2 style="margin:0">Recent activity</h2><button class="txt" id="allact">See all</button></div><div id="recent"></div></div>
 <div class="off"><h3>Works with no signal</h3><p style="margin-top:6px">Add this page to your home screen once: Chrome menu ⋮ → <b>Add to Home screen</b> (iPhone: Safari share → <b>Add to Home Screen</b>). After that it opens with zero signal, and anything you add goes up by itself when the net comes back.</p><div class="row"><button id="dl" hidden>Save offline copy</button><button id="exp" hidden>Copy unsynced entries</button></div></div>
 </section>
 
