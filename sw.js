@@ -1,4 +1,4 @@
-const C='hishab-one-v23',PAGE='index.html',FILES=['manifest.json','icon192.png','icon512.png','fb/firebase-app-compat.js','fb/firebase-auth-compat.js','fb/firebase-firestore-compat.js'];
+const C='hishab-one-v24',PAGE='index.html',FILES=['manifest.json','icon192.png','icon512.png','fb/firebase-app-compat.js','fb/firebase-auth-compat.js','fb/firebase-firestore-compat.js'];
 /* Opens from the phone's own copy, never waits for the network. A new version downloads in the background: bump C on every deploy. */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(C);
  await Promise.all(FILES.map(async f=>{const old=await caches.match(f);if(old)await c.put(f,old);else await c.add(f)}));
