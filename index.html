@@ -9,9 +9,6 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hishab">
-<script src="fb/firebase-app-compat.js"></script>
-<script src="fb/firebase-auth-compat.js"></script>
-<script src="fb/firebase-firestore-compat.js"></script>
 <style>
 #gate{position:fixed;inset:0;z-index:60;background:#1263cf;color:#fff;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui,sans-serif}
 #gate h1{font-size:34px;margin:0 0 6px}#gate p{max-width:34ch;margin:10px auto;font-size:17px}
@@ -23,7 +20,17 @@
 #dl,#exp,#offlink{display:none!important}
 </style>
 <script>
-{
+/* The hishab opens first from this phone. Google's sign-in and sync code loads after it, so it can never hold the page back. */
+window.APPV='v25';
+{let ready,ok=null,face=null;const p=new Promise(r=>ready=r);try{ok=localStorage.getItem('fb.ok');face=localStorage.getItem('fb.face')}catch{}
+if(ok)window.FB_FACE=()=>face||null;
+window.claude={use:async n=>{await p;return window.FBUSE(n)}};
+if(!ok)document.addEventListener('DOMContentLoaded',()=>{if(window.FBUSE||document.getElementById('gate'))return;const d=document.createElement('div');d.id='pre';d.style.cssText='position:fixed;inset:0;z-index:59;background:#1263cf;color:#fff;display:grid;place-items:center;font:20px system-ui';d.textContent='Opening…';document.body.appendChild(d)});
+const load=f=>new Promise((y,n)=>{const e=document.createElement('script');e.src='fb/firebase-'+f+'-compat.js';e.onload=y;e.onerror=()=>{e.remove();n()};document.head.appendChild(e)});
+const one=async f=>{for(;;)try{return await load(f)}catch{await new Promise(r=>setTimeout(r,4000))}};
+const go=async()=>{await one('app');await one('auth');await one('firestore');bootFB();ready();document.getElementById('pre')?.remove()};
+if(document.readyState==='complete')go();else addEventListener('DOMContentLoaded',()=>setTimeout(go,30))}
+function bootFB(){
 const CFG={apiKey:"AIzaSyCMWXPOw7MpLYgy31auW6_8B0j8BQOuR5s",authDomain:"sikkim-hishab.firebaseapp.com",projectId:"sikkim-hishab",storageBucket:"sikkim-hishab.firebasestorage.app",messagingSenderId:"1056648123143",appId:"1:1056648123143:web:a1009444f9b7c9547d2ba2"};
 firebase.initializeApp(CFG);
 const auth=firebase.auth(),fs=firebase.firestore();
@@ -62,19 +69,19 @@ function watchReqs(){if(watchReqs.on)return;watchReqs.on=1;fs.collection('reques
  if(!rs.length){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='reqs';document.body.appendChild(b)}
  const FACES=[['prothomesh','Prothomesh'],['pritangshu','Pritangshu'],['prangon','Prangon'],['niloy','Niloy'],['maruf','Maruf']],taken=Object.values(acc.who||{});b.innerHTML='<b>Wants to join the hishab. Let in as:</b>'+rs.map(r=>`<div class="r" style="flex-wrap:wrap"><span style="flex-basis:100%">${(r.name||'').replace(/</g,'&lt;')} <small>${(r.email||'').replace(/</g,'&lt;')}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap">${!r.email?`<button class="ok" data-ok="${r.id}" data-bot="1">Let in Claude</button>`:FACES.filter(f=>!taken.includes(f[0])).map(f=>`<button class="ok" data-ok="${r.id}" data-face="${f[0]}">${f[1]}</button>`).join('')}<button data-no="${r.id}">Not ours</button></span></div>`).join('');
  b.onclick=e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no,r=rs.find(x=>x.id===(ok||no));if(!r)return;if(ok&&e.target.dataset.bot)fs.doc('access/list').set({bots:firebase.firestore.FieldValue.arrayUnion(r.id)},{merge:true});else if(ok){const em2=r.email.toLowerCase();fs.doc('access/list').set({emails:firebase.firestore.FieldValue.arrayUnion(em2),who:{[em2.replace(/\./g,',')]:e.target.dataset.face}},{merge:true})}fs.doc('requests/'+r.id).delete()}},()=>{})}
-let authKnown=false;if(lsg('ok'))window.FB_FACE=()=>lsg('face')||null;document.addEventListener('DOMContentLoaded',()=>{if(!authKnown&&!lsg('ok'))gate('Opening…')});auth.getRedirectResult().catch(()=>{});
+let authKnown=false;if(lsg('ok'))window.FB_FACE=()=>lsg('face')||null;if(!lsg('ok'))gate('Opening…');auth.getRedirectResult().catch(()=>{});
 auth.onAuthStateChanged(u=>{authKnown=true;if(u){user=u;check()}else{user=null;if(navigator.standalone&&/iP(hone|ad)/.test(navigator.userAgent)){gate('On iPhone icons, sign in with an email link. You only do this once.',null,'');G('gel').hidden=false;G('gem').value=lsg('em')||''}else gate('Sign in with your Gmail once. After that it opens even with no signal.','Sign in with Google')}});
 const clean=d=>JSON.parse(JSON.stringify(d));
 const err=e=>{if(e&&e.code==='permission-denied'){const x=new Error('denied');x.code='invalid_argument';return x}return e};
 const DB={collection:c=>({limit:n=>({onSnapshot:(f,er)=>fs.collection(c).limit(n).onSnapshot({includeMetadataChanges:true},s=>f({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:{fromCache:s.metadata.fromCache}}),er)})}),doc:p=>({set:d=>fs.doc(p).set(clean(d)).catch(e=>{throw err(e)})})};
 let peers=[],pcb=null,lastP=0,myP={};
-const ROOMO={presence(p){myP=p||myP;const now=Date.now();if(now-lastP<8000)return Promise.resolve();lastP=now;return fs.doc('presence/'+user.uid).set({...myP,by:user.uid,at:now}).catch(()=>{})},
+const ROOMO={presence(p){myP=p||myP;const now=Date.now();if(now-lastP<8000)return Promise.resolve();lastP=now;return fs.doc('presence/'+user.uid).set({...myP,by:user.uid,at:now,v:window.APPV}).catch(()=>{})},
  onPeers(cb){pcb=cb;fs.collection('presence').onSnapshot(s=>{peers=s.docs.map(d=>d.data());cb()},()=>{})},
  peers(){const t=Date.now();return peers.filter(x=>t-x.at<120000).map(x=>({kind:'viewer',presence:x,by:x.by,isMe:x.by===user.uid,peer:x.by}))}};
 setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine){lastP=0;ROOMO.presence()}pcb&&pcb()},45000);
 document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.visibilityState==='hidden')fs.doc('presence/'+user.uid).set({...myP,by:user.uid,at:0}).catch(()=>{});else{lastP=0;ROOMO.presence()}});
 const DL={save:({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'text/html'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return Promise.resolve()}};
-window.claude={use:async n=>{await okP;if(n==='db')return DB;if(n==='user')return{id:async()=>user.uid,isOwner:async()=>acc?acc.owner===(user.email||'').toLowerCase():lsg('face')==='anindya',can:async()=>true};if(n==='room')return ROOMO;if(n==='downloads')return DL;return null}};
+window.FBUSE=async n=>{await okP;if(n==='db')return DB;if(n==='user')return{id:async()=>user.uid,isOwner:async()=>acc?acc.owner===(user.email||'').toLowerCase():lsg('face')==='anindya',can:async()=>true};if(n==='room')return ROOMO;if(n==='downloads')return DL;return null};
 }
 </script>
 
@@ -287,7 +294,7 @@ async function flush(){if(busy||!db)return;busy=true;
  busy=false;render()}
 setInterval(()=>{if(Object.keys(out).length)flush()},12000);addEventListener('online',()=>{status();flush()});addEventListener('offline',()=>status());
 function status(){const n=Object.keys(out).length,off=!navigator.onLine;
- $('sync').textContent=OFF?(n?`Offline copy, ${n} new here`:'Offline copy'):n?`${n} saved on this phone, waiting to sync`:off?'Offline. You can still add entries':live?'Everything synced':'Connecting…';
+ $('sync').textContent=OFF?(n?`Offline copy, ${n} new here`:'Offline copy'):n?`${n} saved on this phone, waiting to sync`:off?'Offline. You can still add entries':live?'Everything synced':'Connecting…';$('sync').title=window.APPV||'';
  if(typeof offOut==='function')$('exp').hidden=!(OFF||offOut().length);const b=$('banner');b.hidden=!denied;if(denied)b.textContent="Your account can't save to the group yet. Ask Anindya to invite your Gmail with Editor access. What you typed is safe on this phone."}
 async function connect(){if(!window.claude?.use){status();return}
  try{const u=await claude.use('user');uid=await u?.id()||null;owner=!!(await u?.isOwner?.());if(await u?.can?.('data.write')===false)denied=true}catch{}
