@@ -21,7 +21,7 @@
 </style>
 <script>
 /* The hishab opens first from this phone. Google's sign-in and sync code loads after it, so it can never hold the page back. */
-window.APPV='v29';
+window.APPV='v30';
 {let ready,ok=null,face=null;const p=new Promise(r=>ready=r);try{ok=localStorage.getItem('fb.ok');face=localStorage.getItem('fb.face')}catch{}
 if(ok)window.FB_FACE=()=>face||null;
 window.claude={use:async n=>{await p;return window.FBUSE(n)}};
@@ -240,7 +240,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 #err{color:var(--red);font-weight:600;margin:0}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt" style="margin:0">Add an entry</h2><div class="f">
-<div class="seg" id="kind" style="justify-self:start"><button data-k="expense">Expense</button><button data-k="transfer">Money given</button><button data-k="pkg">Package</button><button data-k="refund">Money back</button></div>
+<div class="seg" id="kind" style="display:grid;grid-template-columns:1fr 1fr;justify-self:stretch"><button data-k="expense">Expense</button><button data-k="transfer">Money given</button><button data-k="pkg">Package</button><button data-k="refund">Money back</button></div>
 <div class="g2"><label>Amount<input id="x-amt" inputmode="decimal" placeholder="0"></label><div><b style="font-size:14px">Currency</b><div class="seg" id="x-cur" style="display:flex;margin-top:4px"><button data-c="INR" style="flex:1">₹ INR</button><button data-c="BDT" style="flex:1">৳ BDT</button></div></div></div>
 <div id="xe" class="f" style="margin:0"><label>What for<input id="x-what" placeholder="Train Sealdah to NJP"></label>
 <div><b style="font-size:14px" id="x-payl">Paid by</b><div class="ch" id="x-pay"></div><button class="txt" id="x-multi">Several people paid</button><div id="x-pays" class="g2"></div></div>
